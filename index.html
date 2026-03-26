@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ميلودي عمار - المتجر المباشر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --لون-رئيسي: #b07e66; 
+            --لون-رئيسي-داكن: #8e624e;
+            --خلفية: #f8f9fa; 
+            --نص: #2c3e50; 
+            --أبيض: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background-color: #e9ecef; display: flex; justify-content: center; min-height: 100vh; overflow: hidden; }
+
+        .حاوية-التطبيق {
+            width: 100%; max-width: 414px; background-color: var(--خلفية);
+            height: 100vh; position: relative; overflow-y: auto; overflow-x: hidden;
+            padding-bottom: 80px; box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .واجهة { display: none; opacity: 0; transform: translateY(20px); transition: 0.4s ease; padding: 20px; }
+        .واجهة.نشطة { display: block; opacity: 1; transform: translateY(0); }
+
+        .شعار { font-size: 28px; font-weight: 800; color: var(--لون-رئيسي); text-align: center; margin: 30px 0; }
+
+        /* ترويسة المتجر */
+        .رأس-الصفحة { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .شعار-مصغر { font-weight: 800; color: var(--نص); font-size: 18px; }
+        .بحث { background: var(--أبيض); border-radius: 25px; padding: 12px 15px; flex: 1; margin: 0 15px; color: #888; font-size: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; }
+        .أيقونة-سلة { font-size: 22px; position: relative; cursor: pointer; }
+        .شارة-سلة { position: absolute; top: -5px; right: -5px; background: #e74c3c; color: white; border-radius: 50%; width: 15px; height: 15px; font-size: 10px; display: flex; justify-content: center; align-items: center; font-weight: bold;}
+
+        /* التصنيفات */
+        .تصنيفات { display: flex; overflow-x: auto; gap: 10px; margin-bottom: 20px; padding-bottom: 5px; }
+        .تصنيفات::-webkit-scrollbar { display: none; }
+        .تصنيف { background: var(--أبيض); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.03); transition: 0.3s;}
+        .تصنيف.نشط { background: var(--لون-رئيسي); color: var(--أبيض); }
+
+        /* الإعلان */
+        .إعلان { 
+            background: linear-gradient(135deg, #e3d2c3, #b07e66); border-radius: 20px; padding: 25px; height: 160px; 
+            display: flex; align-items: center; margin-bottom: 25px; position: relative; box-shadow: 0 5px 15px rgba(176, 126, 102, 0.3);
+            color: white; overflow: hidden;
+        }
+        .إعلان h2 { font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+        .إعلان p { font-size: 14px; opacity: 0.9; }
+
+        /* المنتجات */
+        .عنوان-قسم { margin-bottom: 15px; font-size: 18px; color: var(--نص); font-weight: 800; }
+        .شبكة-المنتجات { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .بطاقة-منتج { 
+            background: var(--أبيض); border-radius: 15px; padding: 10px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04); cursor: pointer; transition: 0.3s;
+            display: flex; flex-direction: column;
+        }
+        .بطاقة-منتج:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .صورة-منتج { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 10px;}
+        .اسم-منتج { font-size: 14px; font-weight: 700; color: var(--نص); margin-bottom: 5px; }
+        .سعر-منتج { color: var(--لون-رئيسي); font-weight: 800; font-size: 15px; }
+
+        /* تفاصيل المنتج */
+        #تفاصيل-المنتج {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--خلفية);
+            z-index: 1000; display: none; flex-direction: column; animation: صعود 0.4s ease forwards;
+            overflow-y: auto; max-width: 414px; margin: 0 auto; right: 0;
+        }
+        @keyframes صعود { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .حاوية-صورة-التفاصيل { position: relative; width: 100%; height: 45vh; }
+        .صورة-كبيرة { width: 100%; height: 100%; object-fit: cover; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .زر-إغلاق { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.9); border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 10; display: flex; justify-content: center; align-items: center;}
+        
+        .محتوى-التفاصيل { padding: 25px; background: var(--خلفية); flex: 1; }
+        .عنوان-تفاصيل { font-size: 24px; color: var(--نص); margin-bottom: 10px; }
+        .سعر-تفاصيل { color: var(--لون-رئيسي); font-size: 22px; font-weight: 800; }
+        .وصف-المنتج { color: #666; margin-top: 15px; line-height: 1.7; font-size: 15px; }
+
+        /* أزرار التواصل في صفحة المنتج */
+        .أزرار-التواصل { display: flex; gap: 10px; margin-top: 30px; }
+        .زر-اتصال { flex: 1; background: #27ae60; color: white; text-decoration: none; text-align: center; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 15px; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s;}
+        .زر-ماسنجر { flex: 1; background: #0084ff; color: white; text-decoration: none; text-align: center; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 15px; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s;}
+        .زر-اتصال:active, .زر-ماسنجر:active { transform: scale(0.97); }
+
+        /* النماذج والإدخال */
+        .مجموعة-إدخال { margin-bottom: 15px; }
+        .مجموعة-إدخال input { width: 100%; padding: 16px; border: 1px solid #e0e0e0; border-radius: 12px; outline: none; font-size: 15px; background: var(--أبيض); transition: 0.3s; }
+        .مجموعة-إدخال input:focus { border-color: var(--لون-رئيسي); box-shadow: 0 0 0 3px rgba(176, 126, 102, 0.2); }
+        .زر-رئيسي { 
+            background: var(--لون-رئيسي); color: white; border: none; padding: 16px; 
+            border-radius: 12px; width: 100%; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .زر-رئيسي:active { background: var(--لون-رئيسي-داكن); transform: scale(0.98); }
+
+        /* الشريط السفلي */
+        .شريط-سفلي {
+            position: fixed; bottom: 0; width: 100%; max-width: 414px; background: var(--أبيض);
+            display: none; justify-content: space-around; padding: 12px 0; border-top: 1px solid #f0f0f0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.02); z-index: 100;
+        }
+        .زر-نقل { text-align: center; color: #a0a0a0; cursor: pointer; font-size: 12px; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.3s;}
+        .زر-نقل span { font-size: 22px; }
+        .زر-نقل.نشط { color: var(--لون-رئيسي); font-weight: bold; }
+        .زر-نقل.نشط span { transform: scale(1.1); }
+
+        /* نافذة حسابي المنبثقة */
+        .نافذة-خلفية {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            z-index: 2000; display: none; justify-content: center; align-items: center; opacity: 0; transition: 0.3s;
+        }
+        .نافذة-خلفية.ظهور { opacity: 1; }
+        .مربع-حسابي {
+            background: white; width: 85%; max-width: 350px; border-radius: 20px; padding: 30px;
+            text-align: center; transform: scale(0.9); transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .نافذة-خلفية.ظهور .مربع-حسابي { transform: scale(1); }
+        .أيقونة-مستخدم-كبيرة { font-size: 60px; margin-bottom: 15px; display: inline-block; background: #f0f0f0; border-radius: 50%; width: 90px; height: 90px; line-height: 90px; }
+        .تفاصيل-المستخدم { margin-bottom: 25px; text-align: right; background: #f9f9f9; padding: 15px; border-radius: 12px; }
+        .تفاصيل-المستخدم p { margin: 8px 0; font-size: 15px; color: #444; }
+        .تفاصيل-المستخدم span { font-weight: bold; color: var(--نص); }
+        .زر-خروج { background: #e74c3c; margin-bottom: 10px; }
+        .زر-إغلاق-نافذة { background: #e0e0e0; color: #333; }
+        
+    </style>
+</head>
+<body>
+
+<div class="حاوية-التطبيق">
+
+    <div id="view-login" class="واجهة نشطة">
+        <h1 class="شعار">ميلودي عمار</h1>
+        <p style="text-align:center; color:#666; margin-bottom:30px;">مرحباً بك في أفضل متجر إلكتروني</p>
+        <div class="مجموعة-إدخال"><input type="text" id="اسم-مشتري" placeholder="👤 الاسم الكامل"></div>
+        <div class="مجموعة-إدخال"><input type="tel" id="رقم-مشتري" placeholder="📱 رقم الهاتف"></div>
+        <button class="زر-رئيسي" onclick="دخول('buyer')">دخول للمتجر</button>
+        <button onclick="انتقال('view-seller-reg')" style="width:100%; background:none; border:none; color:var(--لون-رئيسي); margin-top:20px; font-weight:bold; cursor:pointer;">التسجيل كبائع بدلاً من ذلك</button>
+    </div>
+
+    <div id="view-seller-reg" class="واجهة">
+        <h1 class="شعار">ميلودي عمار</h1>
+        <h3 style="text-align:center; margin-bottom:10px; color:var(--نص);">بوابة البائعين</h3>
+        <p style="text-align:center; color:#666; margin-bottom:30px; font-size:14px;">أدخل بياناتك لإدارة منتجاتك</p>
+        <div class="مجموعة-إدخال"><input type="text" id="اسم-بائع" placeholder="👤 اسم البائع"></div>
+        <div class="مجموعة-إدخال"><input type="tel" id="رقم-بائع" placeholder="📱 رقم الهاتف (0698558855)"></div>
+        <button class="زر-رئيسي" onclick="دخول('seller')">فتح لوحة التحكم</button>
+        <button onclick="انتقال('view-login')" style="width:100%; background:none; border:none; color:#888; margin-top:20px; font-weight:bold; cursor:pointer;">رجوع لتسجيل الدخول</button>
+    </div>
+
+    <div id="view-store" class="واجهة">
+        <div class="رأس-الصفحة">
+            <div class="شعار-مصغر">ميلودي</div>
+            <div class="بحث"><span>🔍</span> <span style="margin-right:10px;">ابحث هنا...</span></div>
+            <div class="أيقونة-سلة">🛒<span class="شارة-سلة">2</span></div>
+        </div>
+
+        <div class="تصنيفات">
+            <div class="تصنيف نشط">الكل</div>
+            <div class="تصنيف">أحذية 👟</div>
+            <div class="تصنيف">ملابس 👕</div>
+            <div class="تصنيف">ساعات ⌚</div>
+            <div class="تصنيف">إلكترونيات 📱</div>
+        </div>
+
+        <div class="إعلان">
+            <div>
+                <h2>تشكيلة 2026</h2>
+                <p>تسوق أحدث الصيحات واكتشف العروض الحصرية الآن!</p>
+            </div>
+        </div>
+
+        <div class="عنوان-قسم">🔥 وصل حديثاً</div>
+        <div class="شبكة-المنتجات" id="قائمة-المنتجات">
+            </div>
+    </div>
+
+    <div id="view-dashboard" class="واجهة">
+        <h2 class="شعار" style="margin-bottom: 10px;">لوحة التحكم</h2>
+        <p style="text-align:center; color:#666; margin-bottom:30px; font-size:14px;">أضف منتجات جديدة لمتجرك</p>
+        <div class="مجموعة-إدخال"><input type="text" id="عنوان-منتج" placeholder="📦 اسم المنتج"></div>
+        <div class="مجموعة-إدخال"><input type="number" id="سعر-منتج" placeholder="💰 السعر (د.ج)"></div>
+        <div class="مجموعة-إدخال" style="background:white; padding:15px; border-radius:12px; border:1px dashed #ccc;"><input type="file" id="صورة-ملف" accept="image/*" style="border:none; padding:0; background:none;"></div>
+        <button class="زر-رئيسي" onclick="نشر()">نشر المنتج الآن</button>
+    </div>
+
+    <div id="تفاصيل-المنتج">
+        <div class="حاوية-صورة-التفاصيل">
+            <button class="زر-إغلاق" onclick="إغلاق()">✕</button>
+            <img id="صورة-تفاصيل" class="صورة-كبيرة">
+        </div>
+        <div class="محتوى-التفاصيل">
+            <h1 id="عنوان-تفاصيل" class="عنوان-تفاصيل"></h1>
+            <div id="سعر-تفاصيل" class="سعر-تفاصيل"></div>
+            <p class="وصف-المنتج">منتج عالي الجودة متوفر الآن في متجر ميلودي عمار. نضمن لك أفضل خامة وأسرع توصيل لجميع الولايات الـ 58. الكمية محدودة، سارع بالطلب!</p>
+            
+            <div class="أزرار-التواصل">
+                <a href="tel:0698558855" class="زر-اتصال">📞 اتصل بالبائع</a>
+                <a href="https://m.me/" target="_blank" class="زر-ماسنجر">💬 ماسنجر</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="نافذة-حسابي" class="نافذة-خلفية">
+        <div class="مربع-حسابي">
+            <div class="أيقونة-مستخدم-كبيرة">👤</div>
+            <h2 style="margin-bottom: 20px; color: var(--نص);">معلومات الحساب</h2>
+            
+            <div class="تفاصيل-المستخدم">
+                <p>الاسم: <span id="عرض-اسم-المستخدم"></span></p>
+                <p>الهاتف: <span id="عرض-رقم-المستخدم"></span></p>
+                <p>نوع الحساب: <span id="عرض-نوع-المستخدم"></span></p>
+            </div>
+
+            <button class="زر-رئيسي زر-خروج" onclick="تسجيل_خروج()">🚪 تسجيل الخروج</button>
+            <button class="زر-رئيسي زر-إغلاق-نافذة" onclick="إغلاق_حسابي()">إلغاء</button>
+        </div>
+    </div>
+
+    <div class="شريط-سفلي" id="شريط">
+        <div class="زر-نقل نشط" id="زر-الرئيسية" onclick="رئيسية()"><span>🏠</span>الرئيسية</div>
+        <div class="زر-نقل" id="زر-حسابي" onclick="فتح_حسابي()"><span>👤</span>حسابي</div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const إعدادات = {
+        apiKey: "AIzaSyAJOcJ3q_9olIuDynkip9K-wFJOCh4kTh4",
+        authDomain: "milod-98d67.firebaseapp.com",
+        projectId: "milod-98d67",
+        storageBucket: "milod-98d67.firebasestorage.app",
+        messagingSenderId: "93679618397",
+        appId: "1:93679618397:web:1275eb24b787121b2880b4",
+    };
+
+    const تطبيق = initializeApp(إعدادات);
+    const قاعدة = getDatabase(تطبيق);
+    const رابط_المنتجات = ref(قاعدة, 'منتجات');
+
+    window.مستخدم = null;
+
+    // دالة لتغيير الواجهات
+    window.انتقال = (id) => {
+        document.querySelectorAll('.واجهة').forEach(v => v.classList.remove('نشطة'));
+        const هدف = document.getElementById(id);
+        هدف.style.display = 'block';
+        setTimeout(() => هدف.classList.add('نشطة'), 50);
+        
+        // إظهار الشريط السفلي فقط في المتجر أو لوحة التحكم
+        const إظهار_الشريط = (id === 'view-store' || id === 'view-dashboard');
+        document.getElementById('شريط').style.display = إظهار_الشريط ? 'flex' : 'none';
+
+        // تحديث أزرار الشريط السفلي
+        if(إظهار_الشريط) {
+            document.getElementById('زر-الرئيسية').classList.add('نشط');
+            document.getElementById('زر-حسابي').classList.remove('نشط');
+        }
+    };
+
+    // تسجيل الدخول
+    window.دخول = (نوع) => {
+        if(نوع === 'buyer') {
+            const اسم = document.getElementById('اسم-مشتري').value;
+            const رقم = document.getElementById('رقم-مشتري').value;
+            if(!اسم || رقم.length < 9) return alert("الرجاء إدخال اسمك ورقم هاتف صحيح.");
+            window.مستخدم = { نوع, اسم, رقم };
+            انتقال('view-store');
+        } else {
+            const اسم = document.getElementById('اسم-بائع').value || 'بائع';
+            const رقم = document.getElementById('رقم-بائع').value;
+            if(رقم.length < 9) return alert("الرجاء إدخال رقم هاتف صحيح.");
+            window.مستخدم = { نوع, اسم, رقم };
+            انتقال('view-dashboard');
+        }
+    };
+
+    // نشر منتج جديد
+    window.نشر = () => {
+        const عنوان = document.getElementById('عنوان-منتج').value;
+        const سعر = document.getElementById('سعر-منتج').value;
+        const ملف = document.getElementById('صورة-ملف').files[0];
+
+        if(!عنوان || !سعر || !ملف) return alert("الرجاء إكمال جميع البيانات واختيار صورة.");
+
+        const قارئ = new FileReader();
+        قارئ.onload = (e) => {
+            push(رابط_المنتجات, { عنوان, سعر, صورة: e.target.result }).then(() => {
+                alert("تم إضافة المنتج بنجاح!");
+                document.getElementById('عنوان-منتج').value = '';
+                document.getElementById('سعر-منتج').value = '';
+                document.getElementById('صورة-ملف').value = '';
+                انتقال('view-store'); // يفضل أخذ البائع للمتجر ليرى منتجه
+            });
+        };
+        قارئ.readAsDataURL(ملف);
+    };
+
+    // جلب المنتجات من فايربيز وعرضها
+    onValue(رابط_المنتجات, (snapshot) => {
+        const بيانات = snapshot.val();
+        const قائمة = document.getElementById('قائمة-المنتجات');
+        قائمة.innerHTML = '';
+        if(بيانات) {
+            Object.keys(بيانات).reverse().forEach(مفتاح => {
+                const م = بيانات[مفتاح];
+                const بطاقة = document.createElement('div');
+                بطاقة.className = 'بطاقة-منتج';
+                بطاقة.onclick = () => {
+                    document.getElementById('صورة-تفاصيل').src = م.صورة;
+                    document.getElementById('عنوان-تفاصيل').innerText = م.عنوان;
+                    document.getElementById('سعر-تفاصيل').innerText = م.سعر + " د.ج";
+                    document.getElementById('تفاصيل-المنتج').style.display = 'flex';
+                };
+                بطاقة.innerHTML = `
+                    <img src="${م.صورة}" class="صورة-منتج">
+                    <div class="اسم-منتج">${م.عنوان}</div>
+                    <div class="سعر-منتج">${م.سعر} د.ج</div>
+                `;
+                قائمة.appendChild(بطاقة);
+            });
+        } else {
+            قائمة.innerHTML = '<p style="grid-column: 1 / -1; text-align:center; color:#888;">لا توجد منتجات حالياً.</p>';
+        }
+    });
+
+    // التحكم بالواجهات والنوافذ
+    window.إغلاق = () => document.getElementById('تفاصيل-المنتج').style.display = 'none';
+    
+    window.رئيسية = () => {
+        document.getElementById('زر-الرئيسية').classList.add('نشط');
+        document.getElementById('زر-حسابي').classList.remove('نشط');
+        if(window.مستخدم.نوع === 'seller') انتقال('view-dashboard');
+        else انتقال('view-store');
+    };
+
+    // التحكم في نافذة حسابي الجديدة
+    window.فتح_حسابي = () => {
+        document.getElementById('زر-الرئيسية').classList.remove('نشط');
+        document.getElementById('زر-حسابي').classList.add('نشط');
+        
+        // تعبئة البيانات في النافذة
+        document.getElementById('عرض-اسم-المستخدم').innerText = window.مستخدم.اسم;
+        document.getElementById('عرض-رقم-المستخدم').innerText = window.مستخدم.رقم;
+        document.getElementById('عرض-نوع-المستخدم').innerText = window.مستخدم.نوع === 'seller' ? 'بائع' : 'مشتري';
+
+        const نافذة = document.getElementById('نافذة-حسابي');
+        نافذة.style.display = 'flex';
+        setTimeout(() => نافذة.classList.add('ظهور'), 10);
+    };
+
+    window.إغلاق_حسابي = () => {
+        const نافذة = document.getElementById('نافذة-حسابي');
+        نافذة.classList.remove('ظهور');
+        setTimeout(() => نافذة.style.display = 'none', 300);
+        
+        // إعادة تفعيل زر الرئيسية في الشريط
+        document.getElementById('زر-حسابي').classList.remove('نشط');
+        document.getElementById('زر-الرئيسية').classList.add('نشط');
+    };
+
+    window.تسجيل_خروج = () => {
+        window.مستخدم = null;
+        إغلاق_حسابي();
+        انتقال('view-login');
+        // مسح الحقول 
+        document.getElementById('اسم-مشتري').value = '';
+        document.getElementById('رقم-مشتري').value = '';
+        document.getElementById('اسم-بائع').value = '';
+        document.getElementById('رقم-بائع').value = '';
+    };
+
+</script>
+</body>
+</html>
